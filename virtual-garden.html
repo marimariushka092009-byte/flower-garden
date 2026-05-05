@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🌷 ვირტუალური ბაღი</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --sky-day: linear-gradient(175deg,#a8d8ea 0%,#c8ebd5 45%,#d4f0aa 100%);
+  --sky-night: linear-gradient(175deg,#0c1445 0%,#1a2744 40%,#2d3f6b 100%);
+  --glass-day: rgba(255,255,255,0.62);
+  --glass-night: rgba(20,30,60,0.55);
+  --border-day: rgba(255,255,255,0.8);
+  --border-night: rgba(100,130,200,0.3);
+  --text-day: #2d4a1e;
+  --text-night: #c8d8f8;
+  --card-shadow: 0 16px 48px rgba(80,120,40,0.14);
+  --btn-shadow: 0 8px 24px rgba(255,120,140,0.35);
+  --season-spring: #ff6fae;
+  --season-summer: #ff8c00;
+  --season-autumn: #c96f00;
+  --season-winter: #4a9edd;
+}
+
+body{
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  background:var(--sky-day);
+  color:var(--text-day);
+  overflow-x:hidden;
+  transition:background 1.5s,color .5s;
+  cursor:default;
+}
+body.night{
+  background:var(--sky-night);
+  color:var(--text-night);
+}
+
+/* Parallax layers */
+#bg-layer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+
+.cloud-layer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+}
+
+.stars-layer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  opacity:0;
+  transition:opacity 2s;
+}
+body.night .stars-layer{opacity:1}
+
+.star{
+  position:absolute;
+  border-radius:50%;
+  background:white;
+  animation:twinkle ease-in-out infinite;
+}
+
+/* ground */
+.ground{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  height:90px;
+  background:linear-gradient(180deg,#5a8f30 0%,#3d6b20 100%);
+  z-index:1;
+}
+.ground::before{
+  content:'';
+  position:absolute;
+  top:-18px;
+  left:0;right:0;
+  height:30px;
+  background:radial-gradient(ellipse 60px 20px at 50% 50%,#5a8f30 0%,transparent 100%);
+  background-size:80px 20px;
+  background-repeat:repeat-x;
+}
+body.night .ground{background:linear-gradient(180deg,#1e3a0e 0%,#0f200a 100%)}
+
+/* header */
+.header{
+  text-align:center;
+  padding:40px 20px 10px;
+  position:relative;
+  z-index:10;
+}
+.header h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(36px,6vw,64px);
+  letter-spacing:-1px;
+  line-height:1.1;
+  text-shadow:0 2px 16px rgba(0,0,0,.08);
+}
+.header p{
+  font-size:16px;
+  opacity:.7;
+  margin-top:8px;
+  font-weight:300;
+}
+
+/* Stats bar */
+.stats-bar{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:10px 20px;
+  position:relative;
+  z-index:10;
+}
+.stat-pill{
+  background:var(--glass-day);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border-day);
+  border-radius:999px;
+  padding:8px 18px;
+  font-size:14px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  transition:.5s;
+}
+body.night .stat-pill{
+  background:var(--glass-night);
+  border-color:var(--border-night);
+}
+
+/* panel */
+.panel{
+  max-width:780px;
+  margin:20px auto 200px;
+  padding:0 20px;
+  position:relative;
+  z-index:10;
+}
+
+.glass-card{
+  background:var(--glass-day);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border-day);
+  border-radius:28px;
+  padding:28px;
+  box-shadow:var(--card-shadow);
+  transition:.5s;
+}
+body.night .glass-card{
+  background:var(--glass-night);
+  border-color:var(--border-night);
+  box-shadow:0 16px 48px rgba(0,0,0,.35);
+}
+
+.form-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  margin-bottom:18px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.input-group{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-bottom:16px;
+}
+
+.form-input{
+  width:100%;
+  padding:14px 18px;
+  border:1.5px solid rgba(100,160,60,.25);
+  border-radius:16px;
+  background:rgba(255,255,255,.85);
+  font-family:'Nunito',sans-serif;
+  font-size:15px;
+  color:#2d4a1e;
+  outline:none;
+  transition:.25s;
+}
+.form-input:focus{
+  border-color:rgba(100,160,60,.6);
+  background:white;
+  box-shadow:0 0 0 4px rgba(100,160,60,.12);
+}
+body.night .form-input{
+  background:rgba(20,35,70,.8);
+  color:#c8d8f8;
+  border-color:rgba(100,130,200,.3);
+}
+body.night .form-input:focus{
+  border-color:rgba(120,160,255,.5);
+}
+
+textarea.form-input{resize:none}
+
+.form-row{
+  display:grid;
+  grid-template-columns:1fr auto auto;
+  gap:10px;
+  align-items:stretch;
+}
+
+.color-label{
+  font-size:12px;
+  opacity:.6;
+  text-align:center;
+  margin-top:4px;
+}
+
+input[type=color]{
+  border:none;
+  border-radius:14px;
+  width:56px;
+  height:100%;
+  min-height:52px;
+  cursor:pointer;
+  padding:4px;
+  background:white;
+}
+
+/* emoji picker */
+.emoji-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:6px;
+  margin:10px 0;
+}
+.emoji-btn{
+  font-size:22px;
+  padding:8px;
+  border-radius:12px;
+  border:2px solid transparent;
+  background:rgba(255,255,255,.5);
+  cursor:pointer;
+  transition:.2s;
+  text-align:center;
+  line-height:1;
+}
+.emoji-btn:hover{transform:scale(1.2)}
+.emoji-btn.active{
+  border-color:#ff6fae;
+  background:rgba(255,111,174,.12);
+}
+
+/* season selector */
+.season-row{
+  display:flex;
+  gap:8px;
+  margin:10px 0;
+}
+.season-tag{
+  flex:1;
+  padding:8px;
+  border-radius:12px;
+  border:2px solid transparent;
+  background:rgba(255,255,255,.4);
+  cursor:pointer;
+  font-size:13px;
+  font-weight:600;
+  text-align:center;
+  transition:.2s;
+}
+.season-tag:hover{transform:translateY(-2px)}
+.season-tag.active{border-color:currentColor}
+.s-spring{color:#e83e8c}
+.s-summer{color:#e67e00}
+.s-autumn{color:#b06000}
+.s-winter{color:#2f7ab8}
+
+/* main button */
+.btn-plant{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:18px;
+  background:linear-gradient(135deg,#ff6fae 0%,#ff4b8a 50%,#e03060 100%);
+  color:white;
+  font-family:'Nunito',sans-serif;
+  font-size:17px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:var(--btn-shadow);
+  transition:.25s;
+  letter-spacing:.3px;
+}
+.btn-plant:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 32px rgba(255,80,120,.45);
+}
+.btn-plant:active{transform:translateY(-1px)}
+
+/* Tabs */
+.tabs{
+  display:flex;
+  gap:4px;
+  background:rgba(255,255,255,.3);
+  backdrop-filter:blur(8px);
+  border-radius:16px;
+  padding:4px;
+  margin-bottom:20px;
+}
+.tab{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:12px;
+  background:transparent;
+  font-family:'Nunito',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.2s;
+  color:inherit;
+  opacity:.6;
+}
+.tab.active{
+  background:rgba(255,255,255,.8);
+  opacity:1;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+}
+body.night .tab.active{background:rgba(40,60,120,.6)}
+
+/* Search bar */
+.search-bar{
+  position:relative;
+  margin-bottom:16px;
+}
+.search-bar input{
+  padding-left:42px;
+}
+.search-icon{
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  opacity:.4;
+  font-size:18px;
+}
+
+/* Sort row */
+.sort-row{
+  display:flex;
+  gap:8px;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+}
+.sort-btn{
+  padding:7px 14px;
+  border-radius:999px;
+  border:1.5px solid rgba(100,160,60,.3);
+  background:transparent;
+  font-family:'Nunito',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  color:inherit;
+  transition:.2s;
+}
+.sort-btn.active{
+  background:linear-gradient(135deg,#56ccf2,#2f80ed);
+  color:white;
+  border-color:transparent;
+}
+
+/* garden grid */
+#garden{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:20px;
+  min-height:200px;
+  align-items:end;
+}
+
+.flower-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  animation:pop .5s cubic-bezier(.34,1.56,.64,1);
+  position:relative;
+}
+
+.flower-head{
+  width:72px;
+  height:72px;
+  border-radius:50%;
+  position:relative;
+  cursor:pointer;
+  transition:.3s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.15));
+  animation:float-flower ease-in-out infinite;
+}
+.flower-head:hover{transform:scale(1.12) translateY(-4px)}
+.flower-head::after{
+  content:'';
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.6);
+  opacity:0;
+  transition:.3s;
+}
+.flower-head:hover::after{opacity:1}
+
+.flower-name{
+  font-size:12px;
+  font-weight:700;
+  margin-top:6px;
+  text-align:center;
+  max-width:120px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.flower-age{
+  font-size:11px;
+  opacity:.5;
+  margin-top:2px;
+}
+
+.stem{
+  width:7px;
+  border-radius:10px;
+  background:linear-gradient(180deg,#5ab033,#2e7d32);
+  position:relative;
+  margin-top:6px;
+}
+.leaf{
+  width:20px;
+  height:12px;
+  border-radius:50%;
+  position:absolute;
+  background:linear-gradient(135deg,#66bb6a,#388e3c);
+}
+
+.water-btn{
+  margin-top:8px;
+  padding:6px 14px;
+  border-radius:999px;
+  border:none;
+  background:linear-gradient(135deg,#56ccf2,#2f80ed);
+  color:white;
+  font-size:12px;
+  font-weight:700;
+  font-family:'Nunito',sans-serif;
+  cursor:pointer;
+  transition:.2s;
+  box-shadow:0 4px 12px rgba(47,128,237,.3);
+}
+.water-btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(47,128,237,.4)}
+
+.delete-btn{
+  position:absolute;
+  top:-6px;
+  right:10px;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  border:none;
+  background:rgba(220,50,50,.85);
+  color:white;
+  font-size:13px;
+  cursor:pointer;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  transition:.2s;
+}
+.flower-wrap:hover .delete-btn{display:flex}
+
+/* Detail modal */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.4);
+  backdrop-filter:blur(6px);
+  z-index:1000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:white;
+  border-radius:28px;
+  padding:32px;
+  max-width:420px;
+  width:100%;
+  position:relative;
+  animation:pop .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 24px 64px rgba(0,0,0,.2);
+}
+body.night .modal{background:#1a2744;color:#c8d8f8}
+.modal-close{
+  position:absolute;
+  top:16px;right:16px;
+  border:none;
+  background:rgba(0,0,0,.08);
+  border-radius:50%;
+  width:32px;height:32px;
+  cursor:pointer;
+  font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-flower{font-size:72px;text-align:center;margin-bottom:16px;animation:float-flower 3s ease-in-out infinite}
+.modal-name{font-family:'Playfair Display',serif;font-size:24px;text-align:center;margin-bottom:4px}
+.modal-meta{font-size:13px;opacity:.5;text-align:center;margin-bottom:20px}
+.modal-message{
+  background:rgba(100,160,60,.1);
+  border-radius:16px;
+  padding:16px;
+  font-size:15px;
+  line-height:1.6;
+  border-left:3px solid #66bb6a;
+  font-style:italic;
+}
+.modal-stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:16px;
+}
+.modal-stat{
+  background:rgba(100,160,60,.08);
+  border-radius:12px;
+  padding:12px;
+  text-align:center;
+}
+.modal-stat-val{font-size:22px;font-weight:700}
+.modal-stat-label{font-size:12px;opacity:.5;margin-top:2px}
+
+/* Floating elements */
+.sky-element{
+  position:fixed;
+  pointer-events:none;
+  z-index:0;
+  font-size:clamp(32px,5vw,54px);
+}
+#sun{
+  right:50px;top:30px;
+  animation:float 5s ease-in-out infinite;
+}
+#moon{
+  right:50px;top:30px;
+  opacity:0;
+  animation:float 6s ease-in-out infinite;
+  transition:opacity 2s;
+}
+body.night #sun{opacity:0}
+body.night #moon{opacity:1}
+
+.butterfly{
+  position:fixed;
+  font-size:20px;
+  pointer-events:none;
+  z-index:2;
+  animation:butterfly-fly linear infinite;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.1));
+}
+
+.cloud{
+  position:fixed;
+  pointer-events:none;
+  z-index:0;
+  opacity:.65;
+  animation:cloud-fly linear forwards;
+  font-size:clamp(30px,5vw,60px);
+}
+
+/* Message toast */
+.toast{
+  position:fixed;
+  bottom:80px;
+  left:20px;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(12px);
+  border-radius:18px;
+  padding:14px 20px;
+  font-size:14px;
+  font-weight:600;
+  box-shadow:0 12px 32px rgba(0,0,0,.12);
+  z-index:100;
+  max-width:280px;
+  animation:slide-up .4s cubic-bezier(.34,1.56,.64,1);
+  border-left:3px solid #ff6fae;
+}
+body.night .toast{background:rgba(20,35,80,.95);color:#c8d8f8}
+
+/* Controls */
+.controls{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  z-index:100;
+}
+.ctrl-btn{
+  width:52px;height:52px;
+  border-radius:50%;
+  border:none;
+  font-size:20px;
+  cursor:pointer;
+  transition:.25s;
+  box-shadow:0 8px 20px rgba(0,0,0,.15);
+  display:flex;align-items:center;justify-content:center;
+}
+.ctrl-btn:hover{transform:translateY(-3px) scale(1.05)}
+
+.music-ctrl{background:linear-gradient(135deg,#a18cd1,#fbc2eb)}
+.theme-ctrl{background:linear-gradient(135deg,#ffecd2,#fcb69f)}
+.weather-ctrl{background:linear-gradient(135deg,#a1c4fd,#c2e9fb)}
+
+/* Empty state */
+.empty-state{
+  text-align:center;
+  padding:60px 20px;
+  grid-column:1/-1;
+  opacity:.5;
+}
+.empty-state-icon{font-size:56px;margin-bottom:12px}
+.empty-state-text{font-family:'Playfair Display',serif;font-size:18px}
+
+/* Rain */
+.raindrop{
+  position:fixed;
+  pointer-events:none;
+  z-index:5;
+  width:2px;
+  background:linear-gradient(180deg,transparent,rgba(100,180,255,.6));
+  border-radius:2px;
+  animation:rain-fall linear infinite;
+}
+
+/* water ripple on flower */
+.ripple{
+  position:absolute;
+  border-radius:50%;
+  border:2px solid #56ccf2;
+  animation:ripple-out .6s forwards;
+  pointer-events:none;
+}
+
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes float-flower{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pop{
+  from{transform:scale(.1) rotate(-10deg);opacity:0}
+  to{transform:scale(1) rotate(0deg);opacity:1}
+}
+@keyframes butterfly-fly{
+  from{transform:translateX(-10vw) translateY(0) scaleX(1)}
+  50%{transform:translateX(55vw) translateY(-15vh) scaleX(-1)}
+  to{transform:translateX(115vw) translateY(-5vh) scaleX(1)}
+}
+@keyframes cloud-fly{
+  from{transform:translateX(-15vw)}
+  to{transform:translateX(115vw)}
+}
+@keyframes twinkle{
+  0%,100%{opacity:.2;transform:scale(.8)}
+  50%{opacity:1;transform:scale(1.2)}
+}
+@keyframes slide-up{
+  from{transform:translateY(20px);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+@keyframes rain-fall{
+  from{transform:translateY(-100px)}
+  to{transform:translateY(110vh)}
+}
+@keyframes ripple-out{
+  from{transform:scale(1);opacity:1;width:10px;height:10px;top:30px;left:30px}
+  to{transform:scale(4);opacity:0}
+}
+@keyframes petal-fall{
+  0%{transform:translateX(0) rotate(0deg);opacity:1}
+  100%{transform:translateX(60px) translateY(100vh) rotate(720deg);opacity:0}
+}
+
+/* Weather states */
+body.rainy .ground{background:linear-gradient(180deg,#3a6820 0%,#254518 100%)}
+
+/* Seasonal themes */
+body.autumn{background:linear-gradient(175deg,#c7956c 0%,#e8c07a 50%,#a0522d 100%)}
+body.winter{background:linear-gradient(175deg,#b0d4f1 0%,#deeeff 50%,#e8f4ff 100%)}
+
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr}
+  .emoji-grid{grid-template-columns:repeat(4,1fr)}
+  #garden{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<div class="stars-layer" id="stars"></div>
+<div class="cloud-layer" id="clouds"></div>
+
+<div class="sky-element" id="sun">☀️</div>
+<div class="sky-element" id="moon">🌙</div>
+
+<div id="butterflies-container"></div>
+
+<div class="ground"></div>
+
+<div class="header">
+  <h1>🌷 ვირტუალური ბაღი</h1>
+  <p>დარგე ყვავილი, დატოვე სითბო, იზრუნე ბაღზე 💚</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-pill">🌸 ყვავილები: <strong id="stat-count">0</strong></div>
+  <div class="stat-pill">💧 მორწყვა: <strong id="stat-water">0</strong></div>
+  <div class="stat-pill" id="stat-season-pill">🌱 გაზაფხული</div>
+  <div class="stat-pill" id="stat-time">🕐 --:--</div>
+</div>
+
+<div class="panel">
+
+  <!-- FORM CARD -->
+  <div class="glass-card" style="margin-bottom:20px">
+    <div class="form-title">🌱 ახალი ყვავილის დარგვა</div>
+
+    <div class="input-group">
+      <input class="form-input" id="name" placeholder="ყვავილის სახელი 🌼" maxlength="30"/>
+
+      <div class="form-row">
+        <textarea class="form-input" id="message" rows="3" placeholder="დაწერე სურვილი ან პატარა მესიჯი... 💌"></textarea>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+          <input type="color" id="color" value="#ff6fae"/>
+          <span class="color-label">ფერი</span>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:13px;opacity:.6;margin-bottom:6px;font-weight:600">აირჩიე სახე</div>
+        <div class="emoji-grid" id="emoji-picker">
+          <button class="emoji-btn active" data-e="🌸">🌸</button>
+          <button class="emoji-btn" data-e="🌺">🌺</button>
+          <button class="emoji-btn" data-e="🌼">🌼</button>
+          <button class="emoji-btn" data-e="🌻">🌻</button>
+          <button class="emoji-btn" data-e="🌹">🌹</button>
+          <button class="emoji-btn" data-e="💐">💐</button>
+          <button class="emoji-btn" data-e="🌷">🌷</button>
+          <button class="emoji-btn" data-e="🪷">🪷</button>
+          <button class="emoji-btn" data-e="🍀">🍀</button>
+          <button class="emoji-btn" data-e="🌿">🌿</button>
+          <button class="emoji-btn" data-e="🎋">🎋</button>
+          <button class="emoji-btn" data-e="🌵">🌵</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:13px;opacity:.6;margin-bottom:6px;font-weight:600">სეზონი</div>
+        <div class="season-row">
+          <button class="season-tag s-spring active" data-s="spring">🌸 გაზაფხ.</button>
+          <button class="season-tag s-summer" data-s="summer">☀️ ზაფხ.</button>
+          <button class="season-tag s-autumn" data-s="autumn">🍂 შემოდ.</button>
+          <button class="season-tag s-winter" data-s="winter">❄️ ზამთ.</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-plant" onclick="addFlower()">🌱 დარგე ყვავილი</button>
+  </div>
+
+  <!-- GARDEN CARD -->
+  <div class="glass-card">
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('all',this)">🌿 ყველა</button>
+      <button class="tab" onclick="setTab('spring',this)">🌸 გაზ.</button>
+      <button class="tab" onclick="setTab('summer',this)">☀️ ზაფ.</button>
+      <button class="tab" onclick="setTab('autumn',this)">🍂 შემ.</button>
+      <button class="tab" onclick="setTab('winter',this)">❄️ ზამ.</button>
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input class="form-input search-bar" id="search" placeholder="მოძებნე ყვავილი..." oninput="renderGarden()"/>
+    </div>
+
+    <div class="sort-row">
+      <button class="sort-btn active" onclick="setSort('date',this)">📅 თარიღი</button>
+      <button class="sort-btn" onclick="setSort('name',this)">🔤 სახელი</button>
+      <button class="sort-btn" onclick="setSort('water',this)">💧 მორწყვა</button>
+    </div>
+
+    <div id="garden"></div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-flower" id="modal-emoji">🌸</div>
+    <div class="modal-name" id="modal-name">ყვავილი</div>
+    <div class="modal-meta" id="modal-meta"></div>
+    <div class="modal-message" id="modal-message"></div>
+    <div class="modal-stats">
+      <div class="modal-stat">
+        <div class="modal-stat-val" id="modal-water-count">0</div>
+        <div class="modal-stat-label">💧 მორწყვა</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-val" id="modal-days">0</div>
+        <div class="modal-stat-label">📅 დღე ბაღში</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <button class="ctrl-btn music-ctrl" id="musicBtn" title="მუსიკა" onclick="toggleMusic()">🎵</button>
+  <button class="ctrl-btn theme-ctrl" title="დღე/ღამე" onclick="toggleTheme()">🌓</button>
+  <button class="ctrl-btn weather-ctrl" title="ამინდი" onclick="toggleWeather()">🌦️</button>
+</div>
+
+<audio id="bgAudio" loop src="https://cdn.freesound.org/previews/715/715310_15143487-lq.mp3"></audio>
+<audio id="rainAudio" loop>
+  <source src="https://cdn.freesound.org/previews/346/346170_5121236-lq.mp3"/>
+</audio>
+<audio id="waterSound">
+  <source src="https://cdn.freesound.org/previews/398/398032_5121236-lq.mp3"/>
+</audio>
+
+<script>
+const EMOJIS_MAP = {'spring':'🌸','summer':'🌻','autumn':'🍂','winter':'❄️'};
+const SEASON_NAMES = {'spring':'გაზაფხული','summer':'ზაფხული','autumn':'შემოდგომა','winter':'ზამთარი'};
+
+let flowers = JSON.parse(localStorage.getItem('vg_flowers_v2') || '[]');
+let currentTab = 'all';
+let currentSort = 'date';
+let selectedEmoji = '🌸';
+let selectedSeason = 'spring';
+let musicPlaying = false;
+let weatherState = 0;
+let manualNight = false;
+
+function save(){
+  localStorage.setItem('vg_flowers_v2', JSON.stringify(flowers));
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById('stat-count').textContent = flowers.length;
+  const totalWater = flowers.reduce((a,f)=>a+(f.water||0),0);
+  document.getElementById('stat-water').textContent = totalWater;
+}
+
+function setTab(tab, btn){
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGarden();
+}
+
+function setSort(sort, btn){
+  currentSort = sort;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGarden();
+}
+
+function getStemHeight(water){
+  return Math.min(120, 50 + (water||0) * 4);
+}
+
+function getFlowerBg(color){
+  const hex = color || '#ff6fae';
+  return `radial-gradient(circle at 35% 35%, ${lightenHex(hex,40)} 0%, ${hex} 60%, ${darkenHex(hex,20)} 100%)`;
+}
+
+function lightenHex(hex, amt){
+  const r=Math.min(255,parseInt(hex.slice(1,3),16)+amt);
+  const g=Math.min(255,parseInt(hex.slice(3,5),16)+amt);
+  const b=Math.min(255,parseInt(hex.slice(5,7),16)+amt);
+  return `rgb(${r},${g},${b})`;
+}
+function darkenHex(hex, amt){
+  const r=Math.max(0,parseInt(hex.slice(1,3),16)-amt);
+  const g=Math.max(0,parseInt(hex.slice(3,5),16)-amt);
+  const b=Math.max(0,parseInt(hex.slice(5,7),16)-amt);
+  return `rgb(${r},${g},${b})`;
+}
+
+function getAge(ts){
+  const days = Math.floor((Date.now()-ts)/(1000*60*60*24));
+  if(days===0) return 'დღეს დაირგო';
+  if(days===1) return '1 დღის';
+  return `${days} დღის`;
+}
+
+function renderGarden(){
+  const garden = document.getElementById('garden');
+  garden.innerHTML='';
+  const searchVal = (document.getElementById('search').value||'').toLowerCase();
+
+  let filtered = flowers.filter(f=>{
+    if(currentTab!=='all' && f.season!==currentTab) return false;
+    if(searchVal && !f.name.toLowerCase().includes(searchVal)) return false;
+    return true;
+  });
+
+  if(currentSort==='name') filtered.sort((a,b)=>a.name.localeCompare(b.name,'ka'));
+  else if(currentSort==='water') filtered.sort((a,b)=>(b.water||0)-(a.water||0));
+  else filtered.sort((a,b)=>b.ts-a.ts);
+
+  if(filtered.length===0){
+    garden.innerHTML=`<div class="empty-state">
+      <div class="empty-state-icon">🌱</div>
+      <div class="empty-state-text">${searchVal ? 'ვერ მოიძებნა' : 'ბაღი ცარიელია — დარგე პირველი ყვავილი!'}</div>
+    </div>`;
+    return;
+  }
+
+  filtered.forEach((f,i)=>{
+    const wrap = document.createElement('div');
+    wrap.className='flower-wrap';
+    const stemH = getStemHeight(f.water);
+    const leafTop = Math.floor(stemH*0.4);
+    const bg = getFlowerBg(f.color);
+    const anDur = (2.8+Math.random()*.8).toFixed(1);
+    const anDelay = (Math.random()*.8).toFixed(1);
+
+    wrap.innerHTML=`
+      <button class="delete-btn" title="წაშლა">✕</button>
+      <div class="flower-head" style="background:${bg};animation-duration:${anDur}s;animation-delay:${anDelay}s" title="${f.name}">
+        ${f.emoji||'🌸'}
+      </div>
+      <div class="flower-name">${f.name}</div>
+      <div class="flower-age">${getAge(f.ts)}</div>
+      <div class="stem" style="height:${stemH}px">
+        <div class="leaf" style="top:${leafTop}px;left:10px;transform:rotate(-30deg)"></div>
+        <div class="leaf" style="top:${leafTop+20}px;right:10px;left:auto;transform:rotate(30deg) scaleX(-1)"></div>
+      </div>
+      <button class="water-btn">💧 (${f.water||0})</button>
+    `;
+
+    wrap.querySelector('.flower-head').onclick = ()=> openModal(f);
+    wrap.querySelector('.water-btn').onclick = (e)=>{
+      e.stopPropagation();
+      waterFlower(f, wrap, e.currentTarget);
+    };
+    wrap.querySelector('.delete-btn').onclick = (e)=>{
+      e.stopPropagation();
+      if(confirm(`"${f.name}" — ნამდვილად წაშლა?`)){
+        flowers = flowers.filter(fl=>fl.ts!==f.ts);
+        save(); renderGarden();
+      }
+    };
+
+    garden.appendChild(wrap);
+  });
+}
+
+function waterFlower(f, wrap, btn){
+  f.water = (f.water||0)+1;
+  btn.textContent = `💧 (${f.water})`;
+  save();
+
+  const head = wrap.querySelector('.flower-head');
+  const ripple = document.createElement('div');
+  ripple.className='ripple';
+  ripple.style.cssText='position:absolute;border-radius:50%;border:2px solid #56ccf2;width:10px;height:10px;top:25px;left:25px;animation:ripple-out .6s forwards;pointer-events:none';
+  head.appendChild(ripple);
+  setTimeout(()=>ripple.remove(),700);
+
+  const stem = wrap.querySelector('.stem');
+  const newH = getStemHeight(f.water);
+  stem.style.height = newH+'px';
+  stem.style.transition='height .5s';
+
+  try{document.getElementById('waterSound').currentTime=0;document.getElementById('waterSound').play()}catch(e){}
+}
+
+function openModal(f){
+  document.getElementById('modal-emoji').textContent = f.emoji||'🌸';
+  document.getElementById('modal-name').textContent = f.name;
+  const season = SEASON_NAMES[f.season]||'';
+  document.getElementById('modal-meta').textContent = `${season} • ${getAge(f.ts)}`;
+  document.getElementById('modal-message').textContent = f.message || '✨ უსიტყვო სითბო';
+  document.getElementById('modal-water-count').textContent = f.water||0;
+  const days = Math.floor((Date.now()-f.ts)/(1000*60*60*24));
+  document.getElementById('modal-days').textContent = days;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e){
+  if(!e || e.target===document.getElementById('modal')){
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+function addFlower(){
+  const name = document.getElementById('name').value.trim();
+  if(!name){
+    showToast('🌼 ყვავილს სახელი სჭირდება!');
+    document.getElementById('name').focus();
+    return;
+  }
+  const flower = {
+    name,
+    message: document.getElementById('message').value.trim(),
+    color: document.getElementById('color').value,
+    emoji: selectedEmoji,
+    season: selectedSeason,
+    water: 0,
+    ts: Date.now()
+  };
+  flowers.push(flower);
+  save();
+  renderGarden();
+
+  document.getElementById('name').value='';
+  document.getElementById('message').value='';
+  showToast(`🌱 "${name}" დაირგო!`);
+  spawnPetals(flower.emoji);
+}
+
+function spawnPetals(emoji){
+  for(let i=0;i<8;i++){
+    const p = document.createElement('div');
+    p.style.cssText=`position:fixed;top:${30+Math.random()*30}%;left:${20+Math.random()*60}%;font-size:${14+Math.random()*12}px;pointer-events:none;z-index:500;animation:petal-fall ${1.5+Math.random()}s forwards`;
+    p.textContent=emoji;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),2500);
+  }
+}
+
+// Emoji picker
+document.getElementById('emoji-picker').querySelectorAll('.emoji-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.emoji-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedEmoji = btn.dataset.e;
+  }
+});
+
+// Season picker
+document.querySelectorAll('.season-tag').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.season-tag').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSeason=btn.dataset.s;
+    document.getElementById('stat-season-pill').textContent = EMOJIS_MAP[selectedSeason]+' '+SEASON_NAMES[selectedSeason];
+  }
+});
+
+// Music
+function toggleMusic(){
+  const audio = document.getElementById('bgAudio');
+  musicPlaying = !musicPlaying;
+  const btn = document.getElementById('musicBtn');
+  if(musicPlaying){audio.play();btn.textContent='🔇'}
+  else{audio.pause();btn.textContent='🎵'}
+}
+
+// Theme
+function toggleTheme(){
+  manualNight = !manualNight;
+  document.body.classList.toggle('night', manualNight);
+}
+
+// Weather
+const weatherStates=['clear','rainy'];
+let rainDrops=[];
+function toggleWeather(){
+  weatherState=(weatherState+1)%weatherStates.length;
+  const state=weatherStates[weatherState];
+  const rainAudio=document.getElementById('rainAudio');
+  if(state==='rainy'){
+    document.body.classList.add('rainy');
+    rainAudio.volume=.3;
+    rainAudio.play().catch(()=>{});
+    for(let i=0;i<40;i++) createRain();
+  } else {
+    document.body.classList.remove('rainy');
+    rainAudio.pause();
+    document.querySelectorAll('.raindrop').forEach(r=>r.remove());
+    rainDrops=[];
+  }
+}
+
+function createRain(){
+  const d=document.createElement('div');
+  d.className='raindrop';
+  d.style.left=Math.random()*100+'vw';
+  d.style.height=(10+Math.random()*15)+'px';
+  d.style.animationDuration=(.5+Math.random()*.5)+'s';
+  d.style.animationDelay=(-Math.random()*2)+'s';
+  d.style.opacity=.3+Math.random()*.4;
+  document.body.appendChild(d);
+  rainDrops.push(d);
+}
+
+// Stars
+function initStars(){
+  const layer=document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const size=1+Math.random()*2.5;
+    s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*70}vh;left:${Math.random()*100}vw;animation-duration:${2+Math.random()*3}s;animation-delay:${-Math.random()*3}s`;
+    layer.appendChild(s);
+  }
+}
+
+// Butterflies
+function spawnButterfly(){
+  const b=document.createElement('div');
+  b.className='butterfly';
+  const types=['🦋','🪲','🐛'];
+  b.textContent=types[Math.floor(Math.random()*types.length)];
+  b.style.top=(10+Math.random()*60)+'vh';
+  b.style.animationDuration=(10+Math.random()*12)+'s';
+  document.getElementById('butterflies-container').appendChild(b);
+  setTimeout(()=>b.remove(),22000);
+}
+
+// Clouds
+function spawnCloud(){
+  const c=document.createElement('div');
+  c.className='cloud';
+  c.textContent=Math.random()>.5?'☁️':'🌤️';
+  c.style.top=(5+Math.random()*35)+'vh';
+  c.style.fontSize=(35+Math.random()*28)+'px';
+  const dur=18+Math.random()*18;
+  c.style.animationDuration=dur+'s';
+  document.getElementById('clouds').appendChild(c);
+  setTimeout(()=>c.remove(),dur*1000+1000);
+}
+
+// Toast
+function showToast(msg){
+  const t=document.createElement('div');
+  t.className='toast';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='.4s';setTimeout(()=>t.remove(),400)},3200);
+}
+
+// Auto random messages
+function showRandomMessage(){
+  if(flowers.length===0) return;
+  const f=flowers[Math.floor(Math.random()*flowers.length)];
+  if(f.message) showToast('💌 '+f.message.slice(0,60));
+}
+
+// Time display
+function updateTime(){
+  const now=new Date();
+  const hh=String(now.getHours()).padStart(2,'0');
+  const mm=String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('stat-time').textContent=`🕐 ${hh}:${mm}`;
+
+  if(!manualNight){
+    const h=now.getHours();
+    const night=h>=20||h<6;
+    document.body.classList.toggle('night',night);
+  }
+}
+
+// Init
+initStars();
+updateTime();
+setInterval(updateTime,30000);
+setInterval(spawnButterfly,3000);
+setInterval(spawnCloud,5500);
+setInterval(showRandomMessage,10000);
+spawnButterfly();spawnCloud();
+
+renderGarden();
+updateStats();
+</script>
+</body>
+</html>
